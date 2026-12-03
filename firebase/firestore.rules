@@ -1,0 +1,165 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function getUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(roles) {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getUserDoc().role in roles
+        && getUserDoc().accountStatus == 'active';
+    }
+
+    function isAnyAdmin() {
+      return hasRole(['super_admin', 'admin', 'content_manager', 'internship_manager']);
+    }
+
+    function isSuperOrAdmin() {
+      return hasRole(['super_admin', 'admin']);
+    }
+
+    function isContentAdmin() {
+      return hasRole(['super_admin', 'admin', 'content_manager']);
+    }
+
+    function isInternshipAdmin() {
+      return hasRole(['super_admin', 'admin', 'internship_manager']);
+    }
+
+    // Users: students can read their own user doc; only server/admin updates role or status
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isSuperOrAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'student'
+        && request.resource.data.accountStatus == 'active';
+      allow update: if (isOwner(uid)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.accountStatus == resource.data.accountStatus)
+        || hasRole(['super_admin']);
+      allow delete: if hasRole(['super_admin']);
+    }
+
+    // Student profiles: strictly private to the owning student & admins
+    match /studentProfiles/{profileId} {
+      allow read: if isOwner(profileId) || isOwner(resource.data.uid) || isSuperOrAdmin();
+      allow create: if isOwner(profileId) && request.resource.data.uid == request.auth.uid;
+      allow update: if (isOwner(profileId) || isOwner(resource.data.uid))
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if hasRole(['super_admin']);
+    }
+
+    // Public catalog collections (published items readable publicly; writes restricted to admins)
+    match /courses/{courseId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /internships/{internshipId} {
+      allow read: if resource.data.status == 'published' || isInternshipAdmin();
+      allow write: if isInternshipAdmin();
+    }
+
+    // Internship applications: student can create/read own; status & remarks only editable by admins
+    match /internshipApplications/{applicationId} {
+      allow read: if (isAuthenticated() && resource.data.studentId == request.auth.uid)
+        || isInternshipAdmin();
+      allow create: if isAuthenticated()
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.status == 'Submitted';
+      allow update: if isInternshipAdmin();
+      allow delete: if isSuperOrAdmin();
+    }
+
+    match /academicResources/{resourceId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    // Certificates: creation/revocation is server-only (Admin SDK); public verification goes through server API
+    match /certificates/{certId} {
+      allow read: if (isAuthenticated() && resource.data.studentId == request.auth.uid)
+        || isSuperOrAdmin();
+      allow write: if false; // Managed exclusively via Firebase Admin SDK route handlers
+    }
+
+    // Rank predictor datasets
+    match /examinations/{examId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /colleges/{collegeId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /collegeCourses/{collegeCourseId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /cutoffRecords/{recordId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /rankPredictions/{predictionId} {
+      allow read: if (isAuthenticated() && resource.data.studentId == request.auth.uid)
+        || isSuperOrAdmin();
+      allow create: if isAuthenticated() && request.resource.data.studentId == request.auth.uid;
+      allow update, delete: if isSuperOrAdmin();
+    }
+
+    // CMS & dynamic website content
+    match /homepageContent/{sectionId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /websiteSettings/{docId} {
+      allow read: if true;
+      allow write: if isContentAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /faqs/{faqId} {
+      allow read: if resource.data.status == 'published' || isContentAdmin();
+      allow write: if isContentAdmin();
+    }
+
+    match /contactInquiries/{inquiryId} {
+      allow create: if true;
+      allow read, update, delete: if isAnyAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if resource.data.status == 'published' || isAnyAdmin();
+      allow write: if isAnyAdmin();
+    }
+
+    match /adminActivityLogs/{logId} {
+      allow read: if isSuperOrAdmin();
+      allow write: if false; // Written exclusively via Firebase Admin SDK
+    }
+  }
+}

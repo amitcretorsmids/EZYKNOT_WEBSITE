@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && request.resource.size <= 5 * 1024 * 1024;
+    }
+
+    function isPdf() {
+      return request.resource.contentType == 'application/pdf'
+        && request.resource.size <= 15 * 1024 * 1024;
+    }
+
+    // Public CMS, course, category, internship banners & thumbnails
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if false; // Managed via Admin SDK / privileged uploads
+    }
+
+    // Student profile avatars
+    match /students/{uid}/avatar/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.uid == uid && isImage();
+    }
+
+    // Student resumes: private to owning student (and Admin SDK for admin review)
+    match /students/{uid}/resumes/{fileName} {
+      allow read: if isAuthenticated() && request.auth.uid == uid;
+      allow write: if isAuthenticated() && request.auth.uid == uid && isPdf();
+    }
+
+    // Certificates generated server-side via Admin SDK
+    match /certificates/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+  }
+}
