@@ -7,8 +7,8 @@ export const THEME_TOKENS = {
   brand: {
     name: "Ezyknot",
     tagline: "Learn. Build. Verify. Advance.",
-    logoPath: "/logos/ezyknot-logo.svg",
-    logoAlt: "Ezyknot Logo",
+    logoPath: "/logos/ezyknot-logo.png",
+    logoAlt: "EzyKnot Careers",
   },
   colors: {
     primary: "var(--brand-primary)",

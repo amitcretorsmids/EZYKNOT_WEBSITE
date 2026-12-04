@@ -1,43 +1,44 @@
 @import "tailwindcss";
 
 /**
- * Ezyknot Centralized Design Tokens (Intellipaat-Inspired EdTech Palette)
- * Deep Navy (#0f2d52) + Vibrant Orange CTA (#ff6a00) + Royal Blue Accent (#2563eb) + Soft Ice Surface (#f4f7fb).
+ * Ezyknot Centralized Design Tokens (College Yaari-Inspired Navy, Marigold & Warm Cream Palette)
+ * Deep Navy (#10153f) + Marigold Accent (#f4a100) + Warm Cream Surface (#faf8f4) + Crisp White Cards (#ffffff).
  * Update these CSS variables anytime to adjust branding globally across the entire platform.
  */
 :root {
-  /* Primary Structural Navy (Banners, Stats, Footer, Headings) */
-  --brand-primary: #0f2d52;
-  --brand-primary-hover: #173f73;
+  /* Primary Structural Navy (Hero, Dark Bands, Footer, Headings - EzyKnot Logo Blue) */
+  --brand-primary: #102860;
+  --brand-primary-hover: #1d3f8f;
+  --brand-primary-raised: #183578;
   --brand-primary-foreground: #ffffff;
 
-  /* Primary Conversion CTA (Buttons, Active Highlights - Intellipaat Orange) */
-  --brand-cta: #ff6a00;
-  --brand-cta-hover: #e55d00;
-  --brand-cta-foreground: #ffffff;
+  /* Primary Conversion CTA (Marigold / Amber-Gold) */
+  --brand-cta: #f4a100;
+  --brand-cta-hover: #d98e00;
+  --brand-cta-foreground: #102860;
 
-  /* Secondary / Soft Ice-Blue Controls */
-  --brand-secondary: #e8f0fe;
-  --brand-secondary-hover: #d7e4fd;
-  --brand-secondary-foreground: #0f2d52;
+  /* Secondary / Soft Cream-Gold Controls */
+  --brand-secondary: #f3ede2;
+  --brand-secondary-hover: #e9e0d0;
+  --brand-secondary-foreground: #102860;
 
-  /* Accent Blue */
-  --brand-accent: #2563eb;
-  --brand-accent-foreground: #ffffff;
+  /* Accent */
+  --brand-accent: #f4a100;
+  --brand-accent-foreground: #102860;
 
   /* Surfaces */
-  --surface-background: #f4f7fb;
+  --surface-background: #faf8f4;
   --surface-card: #ffffff;
-  --surface-muted: #edf2f8;
+  --surface-muted: #f2ede4;
 
   /* Typography */
-  --text-primary: #0f172a;
+  --text-primary: #102860;
   --text-secondary: #475569;
   --text-muted: #64748b;
 
-  /* Borders */
-  --border-default: #dce4f0;
-  --border-strong: #c3d0e4;
+  /* Borders (Ruled) */
+  --border-default: #e6dfd3;
+  --border-strong: #d3c9b8;
 
   /* Semantic Status Colors */
   --status-success: #15803d;
@@ -88,7 +89,32 @@ body {
 }
 
 .hero-gradient {
-  background: linear-gradient(135deg, #071931 0%, #0f2d52 55%, #163f73 100%);
+  background: linear-gradient(135deg, #0a1b42 0%, #102860 55%, #183578 100%);
+}
+
+@keyframes marquee-x {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-x {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-x 32s linear infinite;
+}
+
+.animate-marquee-x:hover {
+  animation-play-state: paused;
+}
+
+.fade-x {
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
 
 .container-page {

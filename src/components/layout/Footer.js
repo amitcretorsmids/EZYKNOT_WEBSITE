@@ -11,13 +11,13 @@ export default function Footer({ footerConfig = null }) {
     "Ezyknot empowers learners with structured courses, verified certificates, internship pathways, academic resources, and data-backed rank prediction.";
 
   return (
-    <footer className="bg-[#071931] text-white">
+    <footer className="bg-[#102860] text-white">
       <div className="container-page py-12 md:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Summary */}
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--brand-cta)] text-white font-extrabold text-lg">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f4a100] text-[#102860] font-extrabold text-lg">
                 E
               </span>
               <span className="text-xl font-extrabold tracking-tight">
@@ -25,8 +25,8 @@ export default function Footer({ footerConfig = null }) {
               </span>
             </div>
             <p className="text-sm leading-relaxed text-white/75">{description}</p>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-cta)]/40 bg-[var(--brand-cta)]/15 px-3 py-1 text-xs font-semibold text-orange-200">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-cta)]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#f4a100]/40 bg-[#f4a100]/15 px-3 py-1 text-xs font-semibold text-[#ffd67a]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#f4a100]" />
               <span>QR &amp; ID Verified Certifications</span>
             </div>
           </div>
@@ -119,7 +119,14 @@ export default function Footer({ footerConfig = null }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-xs text-white/65 sm:flex-row">
+        {/* Oversized Brand Wordmark */}
+        <div className="mt-14 mb-4 text-center select-none overflow-hidden">
+          <p className="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white/10">
+            Ezy<span className="font-serif italic text-[#f4a100]/25">knot</span>
+          </p>
+        </div>
+
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-xs text-white/65 sm:flex-row">
           <p>&copy; 2026 {THEME_TOKENS.brand.name}. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <Link href="/about" className="hover:text-white transition-colors">

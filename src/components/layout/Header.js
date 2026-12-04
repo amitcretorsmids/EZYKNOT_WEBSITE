@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronDown,
   LayoutGrid,
@@ -27,13 +27,17 @@ import { cn } from "@/lib/utils/cn";
 export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [categories, setCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const megaRef = useRef(null);
+  const moreRef = useRef(null);
 
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isCollegesView = pathname?.startsWith("/rank-predictor") && searchParams?.get("view") === "colleges";
   const { user, userProfile, isAdmin, logout, loading } = useAuth();
 
   useEffect(() => {
@@ -46,6 +50,9 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
     const handleOutside = (e) => {
       if (megaRef.current && !megaRef.current.contains(e.target)) {
         setMegaOpen(false);
+      }
+      if (moreRef.current && !moreRef.current.contains(e.target)) {
+        setMoreOpen(false);
       }
     };
     document.addEventListener("mousedown", handleOutside);
@@ -67,78 +74,42 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
   };
 
   const desktopLinks = [
+    { label: "Home", href: "/" },
+    { label: "Colleges", href: "/rank-predictor?view=colleges" },
     { label: "Categories", href: "/categories" },
     { label: "Internships", href: "/internship" },
     { label: "Rank Predictor", href: "/rank-predictor" },
     { label: "Verify Certificate", href: "/verify-certificate" },
-    { label: "About Us", href: "/about" },
-    { label: "Contact Us", href: "/contact" },
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--surface-card)] shadow-[var(--shadow-sm)]">
-      {/* Top Navy Utility Strip */}
-      <div className="hidden md:block bg-[#071931] text-white">
-        <div className="container-page flex h-9 items-center justify-between text-xs">
-          <p className="text-white/80 truncate">
-            Industry Courses, Internships, Academic Resources &amp; QR Verified Certificates
-          </p>
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/rank-predictor"
-              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[var(--brand-cta)] transition-colors"
-            >
-              <TrendingUp className="h-3.5 w-3.5 text-[var(--brand-cta)]" />
-              <span>Rank Predictor</span>
-            </Link>
-            <Link
-              href="/verify-certificate"
-              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[var(--brand-cta)] transition-colors"
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-cta)]" />
-              <span>Verify Certificate</span>
-            </Link>
-            <Link
-              href="/contact"
-              className="text-white/90 hover:text-[var(--brand-cta)] transition-colors"
-            >
-              Support
-            </Link>
-          </div>
-        </div>
-      </div>
-
+    <header className="sticky top-0 z-40 bg-[#faf8f4]/85 backdrop-blur-md border-b border-[var(--border-default)]/80">
       {/* Main Sticky Navigation Bar */}
-      <div className="border-b border-[var(--border-default)] bg-[var(--surface-card)]">
-        <div className="container-page flex h-16 md:h-18 items-center justify-between gap-4">
+      <div>
+        <div className="container-page flex h-18 md:h-20 items-center justify-between gap-4">
           {/* Left: Brand Logo + Explore Courses Button */}
           <div className="flex items-center gap-4 shrink-0">
             <Link
               href="/"
-              className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-cta)] rounded-md"
+              className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-cta)] rounded-md"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--brand-primary)] text-white font-extrabold text-lg shadow-xs">
-                E
-              </span>
-              <div className="flex flex-col leading-none">
-                <span className="text-lg font-extrabold tracking-tight text-[var(--brand-primary)]">
-                  {THEME_TOKENS.brand.name}
-                </span>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-[var(--brand-cta)]">
-                  Learn &amp; Grow
-                </span>
-              </div>
+              <img
+                src="/logos/ezyknot-logo.png"
+                alt="EzyKnot Careers"
+                className="h-10 sm:h-11 w-auto object-contain"
+              />
             </Link>
 
             <div ref={megaRef} className="relative hidden lg:block">
               <Button
                 variant="primary"
                 size="sm"
+                className="h-8 px-2.5 text-xs"
                 onClick={() => setMegaOpen((prev) => !prev)}
-                leftIcon={<LayoutGrid className="h-4 w-4" />}
+                leftIcon={<LayoutGrid className="h-3.5 w-3.5" />}
                 rightIcon={
                   <ChevronDown
-                    className={cn("h-3.5 w-3.5 transition-transform", megaOpen && "rotate-180")}
+                    className={cn("h-3 w-3 transition-transform", megaOpen && "rotate-180")}
                   />
                 }
               >
@@ -198,10 +169,17 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
           {/* Center: Clean Non-Overlapping Desktop Navigation Links */}
           <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-1.5">
             {desktopLinks.map((item) => {
-              const active = pathname?.startsWith(item.href);
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : item.label === "Colleges"
+                    ? isCollegesView
+                    : item.label === "Rank Predictor"
+                      ? pathname?.startsWith("/rank-predictor") && !isCollegesView
+                      : pathname?.startsWith(item.href);
               return (
                 <Link
-                  key={item.href}
+                  key={item.label}
                   href={item.href}
                   className={cn(
                     "rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
@@ -214,6 +192,45 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
                 </Link>
               );
             })}
+
+            {/* More Dropdown */}
+            <div ref={moreRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((prev) => !prev)}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer",
+                  moreOpen
+                    ? "bg-[var(--brand-secondary)] text-[var(--brand-primary)] font-semibold"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--brand-primary)]"
+                )}
+              >
+                <span>More</span>
+                <ChevronDown
+                  className={cn("h-3.5 w-3.5 transition-transform", moreOpen && "rotate-180")}
+                />
+              </button>
+
+              {moreOpen && (
+                <div className="absolute right-0 top-full mt-2.5 w-52 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] py-2 shadow-[var(--shadow-lg)] z-50">
+                  {[
+                    { label: "Career counselling", href: "/contact" },
+                    { label: "About us", href: "/about" },
+                    { label: "Contact and support", href: "/contact" },
+                    { label: "Privacy policy", href: "/about" },
+                  ].map((sub) => (
+                    <Link
+                      key={sub.label}
+                      href={sub.href}
+                      onClick={() => setMoreOpen(false)}
+                      className="block px-4 py-2.5 text-sm font-medium text-[var(--brand-primary)] hover:bg-[var(--surface-muted)] transition-colors"
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </nav>
 
           {/* Right: Search Toggle + Auth Actions */}

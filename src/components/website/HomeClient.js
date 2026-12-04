@@ -31,6 +31,7 @@ import {
   submitContactInquiry,
 } from "@/services/publicService";
 import CourseCard from "@/components/courses/CourseCard";
+import CollegesMarqueeSection from "@/components/website/CollegesMarqueeSection";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
 import Input from "@/components/common/Input";
@@ -165,91 +166,82 @@ export default function HomeClient() {
 
   return (
     <div>
-      {/* 1. Intellipaat-Inspired Deep Navy Gradient Hero */}
-      <section className="hero-gradient relative overflow-hidden text-white">
-        <div className="container-page py-12 md:py-20">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+      {/* 1. EzyKnot Deep Navy Hero */}
+      <section className="bg-[#102860] relative overflow-hidden text-white">
+        <div className="container-page py-14 md:py-22">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/40 bg-orange-500/15 px-3.5 py-1 text-xs font-semibold text-orange-200">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--brand-cta)]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#f4a100]/40 bg-[#f4a100]/15 px-3.5 py-1 text-xs font-semibold text-[#ffd67a]">
+                <Sparkles className="h-3.5 w-3.5 text-[#f4a100]" />
                 <span>{hero.badge || "Ezyknot Career & Academic Platform"}</span>
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.12]">
-                {hero.title ||
-                  "Accelerate Your Career with Industry Programs, Internships & Verified Credentials"}
+              <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.08]">
+                {hero.title ? (
+                  hero.title
+                ) : (
+                  <>
+                    Connecting Skill To Opportunity
+                  </>
+                )}
               </h1>
 
-              <p className="max-w-2xl text-base sm:text-lg text-blue-100/90 leading-relaxed">
+              <p className="max-w-xl text-base sm:text-lg text-white/75 leading-relaxed">
                 {hero.subtitle ||
-                  "Explore structured category-wise courses, apply for internships with real-time tracking, access university academic resources, and predict college cutoffs."}
+                  "Explore industry-ready courses, apply for verified internships, access university academic resources, and predict your college cutoffs."}
               </p>
 
-              {/* Prominent White Search Bar + Vibrant Orange CTA */}
-              <form
-                onSubmit={handleSearch}
-                className="flex flex-col sm:flex-row gap-2.5 max-w-xl rounded-[var(--radius-xl)] bg-white/10 p-2 backdrop-blur-sm border border-white/15"
-              >
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-                  <input
-                    type="search"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="What do you want to learn today?"
-                    aria-label="Search courses"
-                    className="h-12 w-full rounded-[var(--radius-lg)] bg-white pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-                  />
-                </div>
-                <Button type="submit" size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  {hero.primaryCtaLabel || "Explore Programs"}
-                </Button>
-              </form>
+              {/* Marigold Pill CTA + Secondary Link */}
+              <div className="flex flex-wrap items-center gap-5 pt-1">
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#f4a100] px-7 py-3.5 text-sm font-bold text-[#102860] hover:bg-[#d98e00] transition-colors shadow-md"
+                >
+                  <span>{hero.primaryCtaLabel || "Explore Courses"}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href={hero.secondaryCtaHref || "/rank-predictor"}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/90 hover:text-[#f4a100] transition-colors"
+                >
+                  <span>{hero.secondaryCtaLabel || "Try Rank Predictor"}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
 
-              {categories.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-xs font-medium text-blue-200">Popular:</span>
-                  {categories.slice(0, 5).map((cat) => (
-                    <Link
-                      key={cat.id}
-                      href={`/categories/${cat.slug || cat.id}`}
-                      className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white hover:bg-[var(--brand-cta)] hover:border-[var(--brand-cta)] transition-colors"
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
+              {/* 3-Column Stats Row below subtle border-white/15 divider */}
+              <div className="pt-6 mt-6 border-t border-white/15 grid grid-cols-3 gap-6 max-w-lg">
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                    {stats.stat1Value || "10K+"}
+                  </p>
+                  <p className="text-xs text-white/65 mt-0.5">
+                    {stats.stat1Label || "Students guided"}
+                  </p>
                 </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-5 pt-2 text-xs font-semibold text-blue-100">
-                <Link
-                  href={hero.secondaryCtaHref || "/internship"}
-                  className="inline-flex items-center gap-1.5 hover:text-[var(--brand-cta)] transition-colors"
-                >
-                  <Briefcase className="h-4 w-4 text-[var(--brand-cta)]" />
-                  <span>{hero.secondaryCtaLabel || "Explore Internships"}</span>
-                </Link>
-                <Link
-                  href="/rank-predictor"
-                  className="inline-flex items-center gap-1.5 hover:text-[var(--brand-cta)] transition-colors"
-                >
-                  <TrendingUp className="h-4 w-4 text-[var(--brand-cta)]" />
-                  <span>Rank Predictor</span>
-                </Link>
-                <Link
-                  href="/verify-certificate"
-                  className="inline-flex items-center gap-1.5 hover:text-[var(--brand-cta)] transition-colors"
-                >
-                  <ShieldCheck className="h-4 w-4 text-[var(--brand-cta)]" />
-                  <span>Verify Certificate</span>
-                </Link>
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                    {stats.stat2Value || `${allCourses.length || 50}+`}
+                  </p>
+                  <p className="text-xs text-white/65 mt-0.5">
+                    {stats.stat2Label || "Programs & tracks"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                    {stats.stat4Value || "4.8/5"}
+                  </p>
+                  <p className="text-xs text-white/65 mt-0.5">
+                    {stats.stat4Label || "Student rating"}
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Right Column: Hero Media OR Intellipaat-Style Floating White Counseling Card */}
+            {/* Right Column: Hero Media OR 2-Column Highlight Cards */}
             <div className="lg:col-span-5">
               {hero.imageURL ? (
-                <div className="overflow-hidden rounded-[var(--radius-xl)] border border-white/20 shadow-[var(--shadow-lg)]">
+                <div className="overflow-hidden rounded-3xl border border-white/20 shadow-[var(--shadow-lg)]">
                   <img
                     src={hero.imageURL}
                     alt={hero.title || "Ezyknot Platform"}
@@ -257,58 +249,66 @@ export default function HomeClient() {
                   />
                 </div>
               ) : (
-                <Card className="p-6 shadow-[var(--shadow-lg)] border-t-4 border-t-[var(--brand-cta)] text-[var(--text-primary)]">
-                  <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="grid grid-cols-2 gap-4">
+                  <Link
+                    href="/courses"
+                    className="group relative overflow-hidden rounded-2xl bg-[#183578] border border-white/10 p-5 h-44 flex flex-col justify-between hover:border-[#f4a100]/60 transition-colors"
+                  >
+                    <BookOpen className="h-7 w-7 text-[#f4a100]" />
                     <div>
-                      <h2 className="text-lg font-bold text-[var(--brand-primary)]">
-                        Request Program Guidance
-                      </h2>
-                      <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                        Get course &amp; internship guidance from the Ezyknot team.
+                      <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">Learn</p>
+                      <p className="text-base font-bold text-white group-hover:text-[#f4a100] transition-colors">
+                        Industry Courses
                       </p>
                     </div>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-[var(--brand-cta)]">
-                      <PhoneCall className="h-5 w-5" />
-                    </span>
-                  </div>
-
-                  <form onSubmit={handleLeadSubmit} className="space-y-3">
-                    <Input
-                      placeholder="Full Name *"
-                      required
-                      value={leadForm.name}
-                      onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
-                    />
-                    <Input
-                      type="email"
-                      placeholder="Email Address *"
-                      required
-                      value={leadForm.email}
-                      onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
-                    />
-                    <Input
-                      type="tel"
-                      placeholder="Mobile Number"
-                      value={leadForm.phone}
-                      onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
-                    />
-                    <Input
-                      placeholder="Interested Course / Domain (Optional)"
-                      value={leadForm.interest}
-                      onChange={(e) => setLeadForm({ ...leadForm, interest: e.target.value })}
-                    />
-                    <Button type="submit" className="w-full" size="lg" loading={leadSubmitting}>
-                      Secure Free Counseling
-                    </Button>
-                  </form>
-                </Card>
+                  </Link>
+                  <Link
+                    href="/internship"
+                    className="group relative overflow-hidden rounded-2xl bg-[#183578] border border-white/10 p-5 h-44 flex flex-col justify-between hover:border-[#f4a100]/60 transition-colors mt-4"
+                  >
+                    <Briefcase className="h-7 w-7 text-[#f4a100]" />
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">Experience</p>
+                      <p className="text-base font-bold text-white group-hover:text-[#f4a100] transition-colors">
+                        Internships
+                      </p>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/rank-predictor"
+                    className="group relative overflow-hidden rounded-2xl bg-[#183578] border border-white/10 p-5 h-44 flex flex-col justify-between hover:border-[#f4a100]/60 transition-colors"
+                  >
+                    <TrendingUp className="h-7 w-7 text-[#f4a100]" />
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">Predict</p>
+                      <p className="text-base font-bold text-white group-hover:text-[#f4a100] transition-colors">
+                        Rank Predictor
+                      </p>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/verify-certificate"
+                    className="group relative overflow-hidden rounded-2xl bg-[#183578] border border-white/10 p-5 h-44 flex flex-col justify-between hover:border-[#f4a100]/60 transition-colors mt-4"
+                  >
+                    <ShieldCheck className="h-7 w-7 text-[#f4a100]" />
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">Verify</p>
+                      <p className="text-base font-bold text-white group-hover:text-[#f4a100] transition-colors">
+                        QR Certificates
+                      </p>
+                    </div>
+                  </Link>
+                </div>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. White Trust & Stats Card Strip */}
+      {/* 2. All IITs & NITs Numbered Marquee Section */}
+      <CollegesMarqueeSection />
+
+      {/* 3. White Trust & Stats Card Strip */}
       <section className="border-b border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-sm)]">
         <div className="container-page py-7">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center lg:text-left">

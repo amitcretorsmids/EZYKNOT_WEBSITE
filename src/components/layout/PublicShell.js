@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Header from "./Header";
+import LatestAlertsTicker from "./LatestAlertsTicker";
 import Footer from "./Footer";
 
 export default function PublicShell({ children, navLinks, footerConfig }) {
@@ -12,6 +13,7 @@ export default function PublicShell({ children, navLinks, footerConfig }) {
       >
         <Header navLinks={navLinks} />
       </Suspense>
+      <LatestAlertsTicker />
       <main className="flex-1">{children}</main>
       <Footer footerConfig={footerConfig} />
     </div>
