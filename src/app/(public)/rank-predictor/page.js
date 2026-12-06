@@ -29,6 +29,10 @@ export default function RankPredictorPage() {
   const [predicting, setPredicting] = useState(false);
   const [response, setResponse] = useState(null);
   const [possibilityFilter, setPossibilityFilter] = useState("");
+  const [collegeFilter, setCollegeFilter] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("college") || "";
+  });
 
   useEffect(() => {
     let active = true;
@@ -103,10 +107,16 @@ export default function RankPredictorPage() {
   };
 
   const displayedPredictions = useMemo(() => {
-    const list = response?.predictions || [];
-    if (!possibilityFilter) return list;
-    return list.filter((p) => p.admissionPossibility === possibilityFilter);
-  }, [response, possibilityFilter]);
+    let list = response?.predictions || [];
+    if (possibilityFilter) {
+      list = list.filter((p) => p.admissionPossibility === possibilityFilter);
+    }
+    if (collegeFilter.trim()) {
+      const q = collegeFilter.trim().toLowerCase();
+      list = list.filter((p) => p.collegeName?.toLowerCase().includes(q));
+    }
+    return list;
+  }, [response, possibilityFilter, collegeFilter]);
 
   const getPossibilityBadge = (possibility) => {
     if (possibility === ADMISSION_POSSIBILITY.HIGH) return "success";
@@ -117,7 +127,7 @@ export default function RankPredictorPage() {
   return (
     <div className="container-page py-10 md:py-14 space-y-8">
       <div className="max-w-3xl space-y-2">
-        <Badge variant="neutral">CollegeYaari-Style Admission Estimator</Badge>
+        <Badge variant="neutral">EzyKnot Admission Estimator</Badge>
         <h1 className="text-3xl font-extrabold tracking-tight">Rank & College Predictor</h1>
         <p className="text-[var(--text-secondary)]">
           Enter your examination details to discover suitable colleges and branches based on
@@ -137,7 +147,13 @@ export default function RankPredictorPage() {
               Fields adapt dynamically to the selected examination rules.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <Input
+              label="College Filter (Optional)"
+              value={collegeFilter}
+              onChange={(e) => setCollegeFilter(e.target.value)}
+              placeholder="e.g. IIT Bombay, NIT Trichy..."
+            />
             {loadingExams ? (
               <p className="text-sm text-[var(--text-muted)]">Loading examinations...</p>
             ) : exams.length === 0 ? (
@@ -234,8 +250,16 @@ export default function RankPredictorPage() {
           {!response ? (
             <EmptyState
               icon={Building2}
-              title="Enter your rank to view college estimates"
-              description="Results distinguish historical closing ranks from estimated admission possibilities."
+              title={
+                collegeFilter
+                  ? `Enter your rank to check ${collegeFilter}`
+                  : "Enter your rank to view college estimates"
+              }
+              description={
+                collegeFilter
+                  ? `Your results will be filtered for "${collegeFilter}" using historical cutoff data.`
+                  : "Results distinguish historical closing ranks from estimated admission possibilities."
+              }
             />
           ) : (
             <>
@@ -249,8 +273,14 @@ export default function RankPredictorPage() {
                   Found {displayedPredictions.length} matching college options for{" "}
                   <span className="underline">{response.examination?.name}</span>
                 </p>
-                <div className="flex items-center gap-2">
-                  <Filter className="h-4 w-4 text-[var(--text-muted)]" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Filter className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
+                  <Input
+                    value={collegeFilter}
+                    onChange={(e) => setCollegeFilter(e.target.value)}
+                    placeholder="Filter by college..."
+                    wrapperClassName="w-48"
+                  />
                   <Select
                     value={possibilityFilter}
                     onChange={(e) => setPossibilityFilter(e.target.value)}
@@ -260,7 +290,7 @@ export default function RankPredictorPage() {
                       ADMISSION_POSSIBILITY.MODERATE,
                       ADMISSION_POSSIBILITY.LOW,
                     ]}
-                    wrapperClassName="w-52"
+                    wrapperClassName="w-44"
                   />
                 </div>
               </div>

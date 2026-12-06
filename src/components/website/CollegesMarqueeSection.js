@@ -66,7 +66,7 @@ const NIT_LIST = [
 function CollegeCard({ item }) {
   return (
     <Link
-      href="/rank-predictor"
+      href={`/rank-predictor?college=${encodeURIComponent(item.name)}`}
       className="group relative h-44 w-64 sm:w-72 shrink-0 overflow-hidden rounded-2xl bg-[#102860] shadow-sm transition-transform duration-300 hover:-translate-y-1"
     >
       <img

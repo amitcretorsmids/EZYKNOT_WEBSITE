@@ -32,6 +32,7 @@ import {
 } from "@/services/publicService";
 import CourseCard from "@/components/courses/CourseCard";
 import CollegesMarqueeSection from "@/components/website/CollegesMarqueeSection";
+import YouTubeVideosSection from "@/components/website/YouTubeVideosSection";
 import Button from "@/components/common/Button";
 import Badge from "@/components/common/Badge";
 import Input from "@/components/common/Input";
@@ -307,6 +308,9 @@ export default function HomeClient() {
 
       {/* 2. All IITs & NITs Numbered Marquee Section */}
       <CollegesMarqueeSection />
+
+      {/* 2b. EzyKnot YouTube Channel & Videos Section */}
+      <YouTubeVideosSection />
 
       {/* 3. White Trust & Stats Card Strip */}
       <section className="border-b border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-sm)]">

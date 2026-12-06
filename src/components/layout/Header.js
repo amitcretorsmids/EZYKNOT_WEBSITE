@@ -37,7 +37,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isCollegesView = pathname?.startsWith("/rank-predictor") && searchParams?.get("view") === "colleges";
+  const isCollegesView = pathname?.startsWith("/colleges");
   const { user, userProfile, isAdmin, logout, loading } = useAuth();
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
 
   const desktopLinks = [
     { label: "Home", href: "/" },
-    { label: "Colleges", href: "/rank-predictor?view=colleges" },
+    { label: "Colleges", href: "/colleges" },
     { label: "Categories", href: "/categories" },
     { label: "Internships", href: "/internship" },
     { label: "Rank Predictor", href: "/rank-predictor" },
