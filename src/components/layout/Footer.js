@@ -16,14 +16,16 @@ export default function Footer({ footerConfig = null }) {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Summary */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f4a100] text-[#102860] font-extrabold text-lg">
-                E
-              </span>
-              <span className="text-xl font-extrabold tracking-tight">
-                {THEME_TOKENS.brand.name}
-              </span>
-            </div>
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 shadow-xs"
+            >
+              <img
+                src="/logos/ezyknot-logo.png"
+                alt="EzyKnot Careers"
+                className="h-10 w-auto object-contain"
+              />
+            </Link>
             <p className="text-sm leading-relaxed text-white/75">{description}</p>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#f4a100]/40 bg-[#f4a100]/15 px-3 py-1 text-xs font-semibold text-[#ffd67a]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#f4a100]" />
@@ -119,11 +121,15 @@ export default function Footer({ footerConfig = null }) {
           </div>
         </div>
 
-        {/* Oversized Brand Wordmark */}
-        <div className="mt-14 mb-4 text-center select-none overflow-hidden">
-          <p className="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white/10">
-            Ezy<span className="font-serif italic text-[#f4a100]/25">knot</span>
-          </p>
+        {/* Oversized Brand Logo */}
+        <div className="mt-14 mb-4 flex justify-center select-none overflow-hidden">
+          <div className="inline-flex items-center rounded-2xl bg-white/95 px-6 py-3 shadow-sm">
+            <img
+              src="/logos/ezyknot-logo.png"
+              alt="EzyKnot Careers"
+              className="h-14 sm:h-16 md:h-20 w-auto object-contain"
+            />
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-xs text-white/65 sm:flex-row">

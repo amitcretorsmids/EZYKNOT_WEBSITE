@@ -80,15 +80,16 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
     { label: "Internships", href: "/internship" },
     { label: "Rank Predictor", href: "/rank-predictor" },
     { label: "Verify Certificate", href: "/verify-certificate" },
+    { label: "Blog", href: "/blog" },
   ];
 
   return (
     <header className="sticky top-0 z-40 bg-[#faf8f4]/85 backdrop-blur-md border-b border-[var(--border-default)]/80">
       {/* Main Sticky Navigation Bar */}
       <div>
-        <div className="container-page flex h-18 md:h-20 items-center justify-between gap-4">
+        <div className="container-page flex h-18 md:h-20 items-center justify-between gap-2 xl:gap-4">
           {/* Left: Brand Logo + Explore Courses Button */}
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-2.5 xl:gap-4 shrink-0">
             <Link
               href="/"
               className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-cta)] rounded-md"
@@ -167,7 +168,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
           </div>
 
           {/* Center: Clean Non-Overlapping Desktop Navigation Links */}
-          <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-1.5">
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {desktopLinks.map((item) => {
               const active =
                 item.href === "/"
@@ -182,7 +183,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
                   key={item.label}
                   href={item.href}
                   className={cn(
-                    "rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
+                    "rounded-[var(--radius-md)] px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium transition-colors whitespace-nowrap",
                     active
                       ? "bg-[var(--brand-secondary)] text-[var(--brand-primary)] font-semibold"
                       : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--brand-primary)]"
@@ -199,7 +200,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
                 type="button"
                 onClick={() => setMoreOpen((prev) => !prev)}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer",
+                  "inline-flex items-center gap-1 rounded-[var(--radius-md)] px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer",
                   moreOpen
                     ? "bg-[var(--brand-secondary)] text-[var(--brand-primary)] font-semibold"
                     : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--brand-primary)]"
@@ -291,7 +292,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
-            className="inline-flex xl:hidden items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-default)] p-2 text-[var(--brand-primary)] hover:bg-[var(--surface-muted)] cursor-pointer"
+            className="inline-flex lg:hidden items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-default)] p-2 text-[var(--brand-primary)] hover:bg-[var(--surface-muted)] cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
