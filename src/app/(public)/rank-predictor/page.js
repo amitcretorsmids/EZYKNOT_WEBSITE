@@ -12,6 +12,9 @@ import Select from "@/components/common/Select";
 import Badge from "@/components/common/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/common/Card";
 import EmptyState from "@/components/common/EmptyState";
+import Pagination from "@/components/common/Pagination";
+
+const PAGE_SIZE = 10;
 
 export default function RankPredictorPage() {
   const [exams, setExams] = useState([]);
@@ -29,6 +32,7 @@ export default function RankPredictorPage() {
   const [predicting, setPredicting] = useState(false);
   const [response, setResponse] = useState(null);
   const [possibilityFilter, setPossibilityFilter] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [collegeFilter, setCollegeFilter] = useState(() => {
     if (typeof window === "undefined") return "";
     return new URLSearchParams(window.location.search).get("college") || "";
@@ -301,8 +305,16 @@ export default function RankPredictorPage() {
                   description="Try broadening your state/gender filters or checking another reference year."
                 />
               ) : (
-                <div className="space-y-3">
-                  {displayedPredictions.map((item) => (
+                <div className="space-y-4">
+                  <div className="space-y-3">
+                    {displayedPredictions
+                      .slice(
+                        (Math.min(currentPage, Math.max(1, Math.ceil(displayedPredictions.length / PAGE_SIZE))) - 1) *
+                          PAGE_SIZE,
+                        Math.min(currentPage, Math.max(1, Math.ceil(displayedPredictions.length / PAGE_SIZE))) *
+                          PAGE_SIZE
+                      )
+                      .map((item) => (
                     <Card key={item.id} className="p-5">
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div className="space-y-1">
@@ -344,6 +356,14 @@ export default function RankPredictorPage() {
                       </div>
                     </Card>
                   ))}
+                  </div>
+                  <Pagination
+                    currentPage={currentPage}
+                    totalItems={displayedPredictions.length}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setCurrentPage}
+                    itemLabel="results"
+                  />
                 </div>
               )}
             </>

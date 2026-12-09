@@ -41,17 +41,50 @@ export default function AdminHomepagePage() {
   const [faqs, setFaqs] = useState([]);
   const [newTest, setNewTest] = useState({ studentName: "", message: "", rating: 5 });
   const [newFaq, setNewFaq] = useState({ question: "", answer: "", displayOrder: 1 });
+  const [youtube, setYoutube] = useState({
+    channelUrl: "https://www.youtube.com/@EzyKnot",
+    whatsappUrl: "",
+    telegramUrl: "",
+    instagramUrl: "",
+    facebookUrl: "",
+    videos: [],
+  });
+  const [newVideo, setNewVideo] = useState({
+    url: "",
+    title: "",
+    category: "JEE Main",
+    date: "JEE Main 2027",
+  });
+  const [videoReviews, setVideoReviews] = useState([]);
+  const [newVideoReview, setNewVideoReview] = useState({
+    videoUrl: "",
+    studentName: "",
+    program: "",
+    rating: 5,
+    quote: "",
+  });
   const [saving, setSaving] = useState(false);
 
+  const extractYouTubeId = (url) => {
+    const match = String(url || "").match(
+      /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/
+    );
+    return match ? match[1] : "";
+  };
+
   const loadAll = async () => {
-    const [heroDoc, statsDoc, testList, faqList] = await Promise.all([
+    const [heroDoc, statsDoc, ytDoc, vrDoc, testList, faqList] = await Promise.all([
       getDocumentById("homepageContent", "hero").catch(() => null),
       getDocumentById("homepageContent", "stats").catch(() => null),
+      getDocumentById("homepageContent", "youtube").catch(() => null),
+      getDocumentById("homepageContent", "videoReviews").catch(() => null),
       queryCollection("testimonials").catch(() => []),
       queryCollection("faqs").catch(() => []),
     ]);
     if (heroDoc?.content) setHero((prev) => ({ ...prev, ...heroDoc.content }));
     if (statsDoc?.content) setStats((prev) => ({ ...prev, ...statsDoc.content }));
+    if (ytDoc?.content) setYoutube((prev) => ({ ...prev, ...ytDoc.content }));
+    if (Array.isArray(vrDoc?.content?.reviews)) setVideoReviews(vrDoc.content.reviews);
     setTestimonials(testList);
     setFaqs(faqList);
   };
@@ -61,12 +94,16 @@ export default function AdminHomepagePage() {
     Promise.all([
       getDocumentById("homepageContent", "hero").catch(() => null),
       getDocumentById("homepageContent", "stats").catch(() => null),
+      getDocumentById("homepageContent", "youtube").catch(() => null),
+      getDocumentById("homepageContent", "videoReviews").catch(() => null),
       queryCollection("testimonials").catch(() => []),
       queryCollection("faqs").catch(() => []),
-    ]).then(([heroDoc, statsDoc, testList, faqList]) => {
+    ]).then(([heroDoc, statsDoc, ytDoc, vrDoc, testList, faqList]) => {
       if (!active) return;
       if (heroDoc?.content) setHero((prev) => ({ ...prev, ...heroDoc.content }));
       if (statsDoc?.content) setStats((prev) => ({ ...prev, ...statsDoc.content }));
+      if (ytDoc?.content) setYoutube((prev) => ({ ...prev, ...ytDoc.content }));
+      if (Array.isArray(vrDoc?.content?.reviews)) setVideoReviews(vrDoc.content.reviews);
       setTestimonials(testList);
       setFaqs(faqList);
     });
@@ -384,6 +421,261 @@ export default function AdminHomepagePage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* YouTube Channel & Videos Manager */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">YouTube Channel &amp; Video Cards</CardTitle>
+          <CardDescription>
+            Manage channel URL, social links, and featured YouTube video cards shown on the homepage.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Input
+              label="YouTube Channel URL"
+              value={youtube.channelUrl}
+              onChange={(e) => setYoutube({ ...youtube, channelUrl: e.target.value })}
+            />
+            <Input
+              label="WhatsApp URL (optional)"
+              value={youtube.whatsappUrl}
+              onChange={(e) => setYoutube({ ...youtube, whatsappUrl: e.target.value })}
+            />
+            <Input
+              label="Telegram URL (optional)"
+              value={youtube.telegramUrl}
+              onChange={(e) => setYoutube({ ...youtube, telegramUrl: e.target.value })}
+            />
+            <Input
+              label="Instagram URL (optional)"
+              value={youtube.instagramUrl}
+              onChange={(e) => setYoutube({ ...youtube, instagramUrl: e.target.value })}
+            />
+            <Input
+              label="Facebook URL (optional)"
+              value={youtube.facebookUrl}
+              onChange={(e) => setYoutube({ ...youtube, facebookUrl: e.target.value })}
+            />
+          </div>
+
+          <div className="border-t border-[var(--border-default)] pt-4 space-y-3">
+            <p className="text-xs font-semibold text-[var(--text-secondary)]">Add Video Card</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <Input
+                placeholder="YouTube Video URL (youtu.be/...)"
+                value={newVideo.url}
+                onChange={(e) => setNewVideo({ ...newVideo, url: e.target.value })}
+              />
+              <Input
+                placeholder="Fallback Title"
+                value={newVideo.title}
+                onChange={(e) => setNewVideo({ ...newVideo, title: e.target.value })}
+              />
+              <Input
+                placeholder="Category (e.g. JEE Main)"
+                value={newVideo.category}
+                onChange={(e) => setNewVideo({ ...newVideo, category: e.target.value })}
+              />
+              <Input
+                placeholder="Date / Tag (e.g. JEE Main 2027)"
+                value={newVideo.date}
+                onChange={(e) => setNewVideo({ ...newVideo, date: e.target.value })}
+              />
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                leftIcon={<Plus className="h-3.5 w-3.5" />}
+                onClick={() => {
+                  const id = extractYouTubeId(newVideo.url);
+                  if (!id) return toast.error("Please enter a valid YouTube video URL.");
+                  const updated = [
+                    ...(youtube.videos || []),
+                    {
+                      id,
+                      url: newVideo.url.trim(),
+                      title: newVideo.title.trim() || "EzyKnot Video",
+                      category: newVideo.category.trim() || "JEE Main",
+                      date: newVideo.date.trim() || "JEE Main 2027",
+                    },
+                  ];
+                  setYoutube({ ...youtube, videos: updated });
+                  setNewVideo({ url: "", title: "", category: "JEE Main", date: "JEE Main 2027" });
+                }}
+              >
+                Add Video to List
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                loading={saving}
+                leftIcon={<Save className="h-3.5 w-3.5" />}
+                onClick={async () => {
+                  setSaving(true);
+                  try {
+                    await saveSection("youtube", youtube, 3);
+                    toast.success("YouTube section saved.");
+                  } catch (err) {
+                    toast.error(err.message);
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
+                Save YouTube Section
+              </Button>
+            </div>
+          </div>
+
+          {(youtube.videos || []).length > 0 && (
+            <div className="space-y-2">
+              {youtube.videos.map((v, idx) => (
+                <div
+                  key={`${v.id}-${idx}`}
+                  className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] p-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate">{v.title}</p>
+                    <p className="text-[var(--text-muted)] truncate">
+                      {v.category} • {v.date} • {v.url}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = youtube.videos.filter((_, i) => i !== idx);
+                      setYoutube({ ...youtube, videos: next });
+                    }}
+                    className="text-[var(--status-danger)] cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Student Video Reviews Manager */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Student Video Reviews</CardTitle>
+          <CardDescription>
+            Manage student video reviews shown above the bottom CTA on the homepage (supports YouTube &amp; MP4 links).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <Input
+              placeholder="Video URL (YouTube or MP4)"
+              value={newVideoReview.videoUrl}
+              onChange={(e) => setNewVideoReview({ ...newVideoReview, videoUrl: e.target.value })}
+            />
+            <Input
+              placeholder="Student Name"
+              value={newVideoReview.studentName}
+              onChange={(e) => setNewVideoReview({ ...newVideoReview, studentName: e.target.value })}
+            />
+            <Input
+              placeholder="Course / College (e.g. NIT Trichy)"
+              value={newVideoReview.program}
+              onChange={(e) => setNewVideoReview({ ...newVideoReview, program: e.target.value })}
+            />
+            <Input
+              type="number"
+              min="1"
+              max="5"
+              placeholder="Rating (1-5)"
+              value={newVideoReview.rating}
+              onChange={(e) => setNewVideoReview({ ...newVideoReview, rating: Number(e.target.value) })}
+            />
+          </div>
+          <Textarea
+            rows={2}
+            placeholder="Short student review quote..."
+            value={newVideoReview.quote}
+            onChange={(e) => setNewVideoReview({ ...newVideoReview, quote: e.target.value })}
+          />
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
+              onClick={() => {
+                if (!newVideoReview.videoUrl.trim() || !newVideoReview.studentName.trim()) {
+                  return toast.error("Video URL and Student Name are required.");
+                }
+                const videoId = extractYouTubeId(newVideoReview.videoUrl);
+                const updated = [
+                  ...videoReviews,
+                  {
+                    id: `vr-${Date.now()}`,
+                    videoId,
+                    videoUrl: newVideoReview.videoUrl.trim(),
+                    studentName: newVideoReview.studentName.trim(),
+                    program: newVideoReview.program.trim() || "EzyKnot Student",
+                    rating: Number(newVideoReview.rating || 5),
+                    quote: newVideoReview.quote.trim(),
+                  },
+                ];
+                setVideoReviews(updated);
+                setNewVideoReview({ videoUrl: "", studentName: "", program: "", rating: 5, quote: "" });
+              }}
+            >
+              Add Video Review
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              loading={saving}
+              leftIcon={<Save className="h-3.5 w-3.5" />}
+              onClick={async () => {
+                setSaving(true);
+                try {
+                  await saveSection("videoReviews", { reviews: videoReviews }, 4);
+                  toast.success("Video reviews saved.");
+                } catch (err) {
+                  toast.error(err.message);
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              Save Video Reviews
+            </Button>
+          </div>
+
+          {videoReviews.length > 0 && (
+            <div className="space-y-2">
+              {videoReviews.map((vr, idx) => (
+                <div
+                  key={vr.id || idx}
+                  className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] p-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate">
+                      {vr.studentName} — {vr.program} ({vr.rating}★)
+                    </p>
+                    <p className="text-[var(--text-muted)] truncate">{vr.quote || vr.videoUrl}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVideoReviews(videoReviews.filter((_, i) => i !== idx))}
+                    className="text-[var(--status-danger)] cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

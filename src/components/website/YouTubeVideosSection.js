@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { getDocumentById } from "@/lib/firebase/firestore";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -13,7 +14,7 @@ import {
   Share2,
 } from "lucide-react";
 
-const VIDEOS = [
+const DEFAULT_VIDEOS = [
   {
     id: "LnciMWrg5rY",
     url: "https://youtu.be/LnciMWrg5rY?si=zM2p3GgHVgUzgdsQ",
@@ -51,10 +52,16 @@ const VIDEOS = [
   },
 ];
 
-const CATEGORIES = ["All", "JEE Main", "Engineering College"];
-
 export default function YouTubeVideosSection() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [videos, setVideos] = useState(DEFAULT_VIDEOS);
+  const [channelUrl, setChannelUrl] = useState("https://www.youtube.com/@EzyKnot");
+  const [socialUrls, setSocialUrls] = useState({
+    whatsappUrl: "",
+    telegramUrl: "",
+    instagramUrl: "",
+    facebookUrl: "",
+  });
   const [titles, setTitles] = useState({});
   const [channelStats, setChannelStats] = useState({
     subscribers: "2.35K",
@@ -66,6 +73,24 @@ export default function YouTubeVideosSection() {
 
   useEffect(() => {
     let mounted = true;
+
+    getDocumentById("homepageContent", "youtube")
+      .then((doc) => {
+        if (!mounted || !doc?.content) return;
+        const c = doc.content;
+        if (c.channelUrl) setChannelUrl(c.channelUrl);
+        setSocialUrls({
+          whatsappUrl: c.whatsappUrl || "",
+          telegramUrl: c.telegramUrl || "",
+          instagramUrl: c.instagramUrl || "",
+          facebookUrl: c.facebookUrl || "",
+        });
+        if (Array.isArray(c.videos) && c.videos.length > 0) {
+          setVideos(c.videos);
+        }
+      })
+      .catch(() => {});
+
     fetch("/api/youtube-stats")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -79,7 +104,14 @@ export default function YouTubeVideosSection() {
       })
       .catch(() => {});
 
-    VIDEOS.forEach((v) => {
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    videos.forEach((v) => {
       fetch(
         `https://www.youtube.com/oembed?url=${encodeURIComponent(
           `https://www.youtube.com/watch?v=${v.id}`
@@ -96,22 +128,27 @@ export default function YouTubeVideosSection() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [videos]);
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(videos.map((v) => v.category).filter(Boolean)));
+    return ["All", ...unique];
+  }, [videos]);
 
   const categoryCounts = useMemo(() => {
-    const counts = { All: VIDEOS.length };
-    for (const cat of CATEGORIES) {
+    const counts = { All: videos.length };
+    for (const cat of categories) {
       if (cat !== "All") {
-        counts[cat] = VIDEOS.filter((v) => v.category === cat).length;
+        counts[cat] = videos.filter((v) => v.category === cat).length;
       }
     }
     return counts;
-  }, []);
+  }, [videos, categories]);
 
   const filteredVideos = useMemo(() => {
-    if (activeCategory === "All") return VIDEOS;
-    return VIDEOS.filter((v) => v.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === "All") return videos;
+    return videos.filter((v) => v.category === activeCategory);
+  }, [activeCategory, videos]);
 
   const scrollByAmount = (dir) => {
     if (!scrollRef.current) return;
@@ -178,7 +215,7 @@ export default function YouTubeVideosSection() {
             {/* Explore Channel + Dummy Social Icons */}
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="https://www.youtube.com/@EzyKnot"
+                href={channelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-[#e6a635] hover:bg-[#f4b644] px-5 py-2.5 text-xs font-bold text-[#102860] transition-colors shadow-sm"
@@ -190,19 +227,22 @@ export default function YouTubeVideosSection() {
 
               <div className="flex items-center gap-2">
                 {[
-                  { label: "WhatsApp", icon: MessageCircle },
-                  { label: "Telegram", icon: Send },
-                  { label: "Instagram", icon: Globe },
-                  { label: "Facebook", icon: Share2 },
+                  { label: "WhatsApp", icon: MessageCircle, url: socialUrls.whatsappUrl },
+                  { label: "Telegram", icon: Send, url: socialUrls.telegramUrl },
+                  { label: "Instagram", icon: Globe, url: socialUrls.instagramUrl },
+                  { label: "Facebook", icon: Share2, url: socialUrls.facebookUrl },
                 ].map((social) => {
                   const Icon = social.icon;
+                  const hasUrl = Boolean(social.url);
                   return (
                     <a
                       key={social.label}
-                      href="#social-placeholder"
-                      onClick={(e) => e.preventDefault()}
+                      href={hasUrl ? social.url : "#social-placeholder"}
+                      target={hasUrl ? "_blank" : undefined}
+                      rel={hasUrl ? "noopener noreferrer" : undefined}
+                      onClick={hasUrl ? undefined : (e) => e.preventDefault()}
                       aria-label={social.label}
-                      title={`${social.label} (Coming soon)`}
+                      title={hasUrl ? social.label : `${social.label} (Set in Admin Panel)`}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
                     >
                       <Icon className="h-4 w-4" />
@@ -220,7 +260,7 @@ export default function YouTubeVideosSection() {
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              {CATEGORIES.map((cat) => {
+              {categories.map((cat) => {
                 const active = activeCategory === cat;
                 return (
                   <button

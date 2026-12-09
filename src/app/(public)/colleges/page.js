@@ -16,6 +16,7 @@ import {
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { getClientDb, isFirebaseClientConfigured } from "@/lib/firebase/client";
 import { PUBLISH_STATUS } from "@/constants/enums";
+import Pagination from "@/components/common/Pagination";
 
 const FALLBACK_COLLEGES = [
   {
@@ -171,6 +172,8 @@ const NIRF_RANGES = [
   { label: "Not in NIRF top 200", value: "201+" },
 ];
 
+const PAGE_SIZE = 6;
+
 export default function CollegesPage() {
   const [colleges, setColleges] = useState(FALLBACK_COLLEGES);
   const [loading, setLoading] = useState(true);
@@ -181,6 +184,7 @@ export default function CollegesPage() {
   const [branchQuery, setBranchQuery] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("nirf");
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -197,7 +201,20 @@ export default function CollegesPage() {
         );
         const snap = await getDocs(q);
         if (active && !snap.empty) {
-          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const list = snap.docs.map((docSnap) => {
+            const d = docSnap.data();
+            return {
+              id: docSnap.id,
+              ...d,
+              city: d.city || d.location || "",
+              branches: d.branches || d.courses || [],
+              type: d.type || "IIT",
+              img:
+                d.img ||
+                d.imageURL ||
+                "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=600&q=75",
+            };
+          });
           setColleges(list);
         }
       } catch {
@@ -264,6 +281,13 @@ export default function CollegesPage() {
         return 0;
       });
   }, [colleges, instituteType, nirfRange, selectedState, branchQuery, searchQuery, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredColleges.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedColleges = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredColleges.slice(start, start + PAGE_SIZE);
+  }, [filteredColleges, safePage]);
 
   return (
     <div className="min-h-screen bg-[#faf8f4]">
@@ -461,8 +485,9 @@ export default function CollegesPage() {
                 </p>
               </div>
             ) : (
+              <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filteredColleges.map((college) => {
+                {paginatedColleges.map((college) => {
                   const predictorHref = `/rank-predictor?college=${encodeURIComponent(
                     college.shortName || college.name
                   )}`;
@@ -591,6 +616,14 @@ export default function CollegesPage() {
                     </div>
                   );
                 })}
+              </div>
+              <Pagination
+                currentPage={safePage}
+                totalItems={filteredColleges.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setCurrentPage}
+                itemLabel="colleges"
+              />
               </div>
             )}
           </div>

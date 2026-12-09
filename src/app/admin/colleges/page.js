@@ -17,8 +17,18 @@ import { Card } from "@/components/common/Card";
 
 const EMPTY_COLLEGE = {
   name: "",
+  shortName: "",
+  type: "IIT",
+  nirfRank: "",
+  rating: "4.5",
+  estd: "",
   location: "",
   state: "",
+  feesPerYear: "",
+  avgPackage: "",
+  seats: "",
+  closingRank: "",
+  img: "",
   website: "",
   description: "",
   coursesText: "B.Tech Computer Science, B.Tech Electronics, B.Tech Mechanical",
@@ -45,11 +55,21 @@ export default function AdminCollegesPage() {
     setEditingId(col.id);
     setForm({
       name: col.name || "",
-      location: col.location || "",
+      shortName: col.shortName || "",
+      type: col.type || "IIT",
+      nirfRank: col.nirfRank ? String(col.nirfRank) : "",
+      rating: col.rating ? String(col.rating) : "4.5",
+      estd: col.estd ? String(col.estd) : "",
+      location: col.location || col.city || "",
       state: col.state || "",
+      feesPerYear: col.feesPerYear || "",
+      avgPackage: col.avgPackage || "",
+      seats: col.seats ? String(col.seats) : "",
+      closingRank: col.closingRank || "",
+      img: col.img || "",
       website: col.website || "",
       description: col.description || "",
-      coursesText: (col.courses || []).join(", "),
+      coursesText: (col.courses || col.branches || []).join(", "),
       status: col.status || PUBLISH_STATUS.PUBLISHED,
     });
     setModalOpen(true);
@@ -62,8 +82,19 @@ export default function AdminCollegesPage() {
     try {
       const payload = {
         name: form.name.trim(),
+        shortName: form.shortName.trim() || form.name.trim(),
+        type: form.type || "IIT",
+        nirfRank: form.nirfRank ? Number(form.nirfRank) : null,
+        rating: form.rating ? Number(form.rating) : 4.5,
+        estd: form.estd ? Number(form.estd) : null,
         location: form.location.trim(),
+        city: form.location.trim(),
         state: form.state.trim(),
+        feesPerYear: form.feesPerYear.trim(),
+        avgPackage: form.avgPackage.trim(),
+        seats: form.seats ? Number(form.seats) : null,
+        closingRank: form.closingRank.trim(),
+        img: form.img.trim(),
         website: form.website.trim(),
         description: form.description.trim(),
         courses: form.coursesText
@@ -173,6 +204,38 @@ export default function AdminCollegesPage() {
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
+              label="Short Name (e.g. IIT Bombay)"
+              value={form.shortName}
+              onChange={(e) => setForm({ ...form, shortName: e.target.value })}
+            />
+            <Select
+              label="Institute Type"
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value })}
+              options={["IIT", "NIT", "IIIT", "GFTI"]}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Input
+              label="NIRF Rank"
+              type="number"
+              value={form.nirfRank}
+              onChange={(e) => setForm({ ...form, nirfRank: e.target.value })}
+            />
+            <Input
+              label="Rating (e.g. 4.6)"
+              value={form.rating}
+              onChange={(e) => setForm({ ...form, rating: e.target.value })}
+            />
+            <Input
+              label="Estd. Year"
+              type="number"
+              value={form.estd}
+              onChange={(e) => setForm({ ...form, estd: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
               label="City / Location"
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
@@ -183,6 +246,34 @@ export default function AdminCollegesPage() {
               onChange={(e) => setForm({ ...form, state: e.target.value })}
             />
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <Input
+              label="Fees / Yr (e.g. ₹2,09,000)"
+              value={form.feesPerYear}
+              onChange={(e) => setForm({ ...form, feesPerYear: e.target.value })}
+            />
+            <Input
+              label="Avg Pkg (e.g. ₹21.5L)"
+              value={form.avgPackage}
+              onChange={(e) => setForm({ ...form, avgPackage: e.target.value })}
+            />
+            <Input
+              label="Seats"
+              type="number"
+              value={form.seats}
+              onChange={(e) => setForm({ ...form, seats: e.target.value })}
+            />
+            <Input
+              label="Closing Rank"
+              value={form.closingRank}
+              onChange={(e) => setForm({ ...form, closingRank: e.target.value })}
+            />
+          </div>
+          <Input
+            label="Image URL (optional)"
+            value={form.img}
+            onChange={(e) => setForm({ ...form, img: e.target.value })}
+          />
           <Input
             label="Website"
             value={form.website}

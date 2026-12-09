@@ -23,9 +23,52 @@ import EmptyState from "@/components/common/EmptyState";
  * Syllabus, PYQs, Results, Academic Calendar, Exam Info, Study Materials, Notifications, Notices,
  * plus an interactive SGPA/CGPA Calculator utility.
  */
+const DEFAULT_ACADEMIC_RESOURCES = [
+  {
+    id: "jee-syllabus-2027",
+    title: "JEE Main 2027 Complete Syllabus (Physics, Chemistry, Maths)",
+    type: "Syllabus",
+    category: "JEE Main",
+    publicationDate: "2026-12-01",
+    description: "NTA-updated chapter-wise syllabus and weightage breakdown for JEE Main Session 1 & 2.",
+  },
+  {
+    id: "jee-pyqs-10yr",
+    title: "JEE Main Last 10 Years PYQs with Step-by-Step Solutions",
+    type: "PYQs",
+    category: "JEE Main",
+    publicationDate: "2026-11-25",
+    description: "Topic-wise solved previous year question papers from 2016 to 2026 for quick revision.",
+  },
+  {
+    id: "jee-formula-sheets",
+    title: "PCM Short Notes & All-Chapter Formula Revision Sheets",
+    type: "Study Material",
+    category: "JEE Main & Advanced",
+    publicationDate: "2026-12-03",
+    description: "One-page formula sheets for Mechanics, Electrostatics, Organic Chemistry, and Calculus.",
+  },
+  {
+    id: "jee-marks-percentile",
+    title: "JEE Main Marks vs Percentile & Expected Cutoff Guide",
+    type: "Exam Info",
+    category: "Counselling",
+    publicationDate: "2026-12-04",
+    description: "Shift-wise expected marks vs percentile trends and qualifying cutoff analysis.",
+  },
+  {
+    id: "josaa-csab-calendar",
+    title: "JoSAA & CSAB Counselling Schedule & Document Checklist",
+    type: "Notice",
+    category: "Admissions",
+    publicationDate: "2026-12-05",
+    description: "Important dates, choice-filling tips, and required certificates for IIT/NIT/IIIT admission.",
+  },
+];
+
 export default function StudentAcademicsPage() {
-  const [loading, setLoading] = useState(true);
-  const [resources, setResources] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [resources, setResources] = useState(DEFAULT_ACADEMIC_RESOURCES);
   const [activeType, setActiveType] = useState("all");
   const [search, setSearch] = useState("");
 
@@ -40,12 +83,9 @@ export default function StudentAcademicsPage() {
     let active = true;
     fetchPublishedAcademicResources()
       .then((list) => {
-        if (active) setResources(list);
+        if (active && list.length > 0) setResources(list);
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };

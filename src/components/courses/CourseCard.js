@@ -95,7 +95,7 @@ export default function CourseCard({ course }) {
             </span>
           )}
         </div>
-        <Link href={`/courses/${course.slug || course.id}`}>
+        <Link href={course.isFallback ? "/student/courses" : `/courses/${course.slug || course.id}`}>
           <Button size="sm" variant="primary" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
             View Program
           </Button>

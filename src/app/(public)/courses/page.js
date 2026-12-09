@@ -5,21 +5,25 @@ import { useSearchParams } from "next/navigation";
 import { BookOpen, Search, SlidersHorizontal } from "lucide-react";
 import { fetchPublishedCategories, fetchPublishedCourses } from "@/services/publicService";
 import { COURSE_LEVELS, COURSE_TYPES } from "@/constants/enums";
+import { DEFAULT_CATEGORIES, DEFAULT_COURSES } from "@/constants/catalogDefaults";
 import CourseCard from "@/components/courses/CourseCard";
 import Input from "@/components/common/Input";
 import Select from "@/components/common/Select";
 import Button from "@/components/common/Button";
 import EmptyState from "@/components/common/EmptyState";
 import { CardSkeleton } from "@/components/common/Skeleton";
+import Pagination from "@/components/common/Pagination";
+
+const PAGE_SIZE = 9;
 
 function CoursesCatalogContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
   const initialCategory = searchParams.get("category") || "";
 
-  const [loading, setLoading] = useState(true);
-  const [courses, setCourses] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [courses, setCourses] = useState(DEFAULT_COURSES);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
 
   const [search, setSearch] = useState(initialQuery);
   const [categoryFilter, setCategoryFilter] = useState(initialCategory);
@@ -27,7 +31,16 @@ function CoursesCatalogContent() {
   const [typeFilter, setTypeFilter] = useState("");
   const [priceFilter, setPriceFilter] = useState("");
   const [sortBy, setSortBy] = useState("order");
-  const [visibleCount, setVisibleCount] = useState(9);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const paramsKey = `${initialQuery}|${initialCategory}`;
+  const [prevParamsKey, setPrevParamsKey] = useState(paramsKey);
+  if (paramsKey !== prevParamsKey) {
+    setPrevParamsKey(paramsKey);
+    setSearch(initialQuery);
+    setCategoryFilter(initialCategory);
+    setCurrentPage(1);
+  }
 
   useEffect(() => {
     let active = true;
@@ -38,8 +51,17 @@ function CoursesCatalogContent() {
           fetchPublishedCategories().catch(() => []),
         ]);
         if (!active) return;
-        setCourses(courseList);
-        setCategories(catList);
+        const finalCats = catList.length > 0 ? catList : DEFAULT_CATEGORIES;
+        const catMap = Object.fromEntries(finalCats.map((c) => [c.id, c.name]));
+        setCategories(finalCats);
+        if (courseList.length > 0) {
+          setCourses(
+            courseList.map((c) => ({
+              ...c,
+              categoryName: c.categoryName || catMap[c.categoryId] || "",
+            }))
+          );
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -83,7 +105,9 @@ function CoursesCatalogContent() {
     return list;
   }, [courses, search, categoryFilter, levelFilter, typeFilter, priceFilter, sortBy]);
 
-  const displayed = filteredCourses.slice(0, visibleCount);
+  const totalPages = Math.max(1, Math.ceil(filteredCourses.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const displayed = filteredCourses.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="container-page py-10 md:py-14 space-y-8">
@@ -105,26 +129,38 @@ function CoursesCatalogContent() {
             <Input
               placeholder="Search by course name..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               leftIcon={<Search className="h-4 w-4" />}
             />
           </div>
           <Select
             placeholder="All Categories"
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             options={categories.map((c) => ({ value: c.id, label: c.name }))}
           />
           <Select
             placeholder="All Levels"
             value={levelFilter}
-            onChange={(e) => setLevelFilter(e.target.value)}
+            onChange={(e) => {
+              setLevelFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             options={COURSE_LEVELS}
           />
           <Select
             placeholder="Course Type"
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
+            onChange={(e) => {
+              setTypeFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             options={COURSE_TYPES}
           />
           <Select
@@ -193,13 +229,13 @@ function CoursesCatalogContent() {
             ))}
           </div>
 
-          {visibleCount < filteredCourses.length && (
-            <div className="flex justify-center pt-4">
-              <Button variant="outline" onClick={() => setVisibleCount((c) => c + 6)}>
-                Load More Courses
-              </Button>
-            </div>
-          )}
+          <Pagination
+            currentPage={safePage}
+            totalItems={filteredCourses.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+            itemLabel="courses"
+          />
         </>
       )}
     </div>

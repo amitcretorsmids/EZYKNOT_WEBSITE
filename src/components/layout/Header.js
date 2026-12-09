@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { fetchPublishedCategories } from "@/services/publicService";
+import { DEFAULT_CATEGORIES } from "@/constants/catalogDefaults";
 import { SITE_CONFIG } from "@/config/site";
 import { THEME_TOKENS } from "@/config/theme";
 import Button from "@/components/common/Button";
@@ -87,9 +88,9 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
     <header className="sticky top-0 z-40 bg-[#faf8f4]/85 backdrop-blur-md border-b border-[var(--border-default)]/80">
       {/* Main Sticky Navigation Bar */}
       <div>
-        <div className="container-page flex h-18 md:h-20 items-center justify-between gap-2 xl:gap-4">
+        <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 xl:px-6 flex h-18 md:h-20 items-center justify-between gap-2">
           {/* Left: Brand Logo + Explore Courses Button */}
-          <div className="flex items-center gap-2.5 xl:gap-4 shrink-0">
+          <div className="flex items-center gap-2 xl:gap-3 shrink-0">
             <Link
               href="/"
               className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-cta)] rounded-md"
@@ -132,36 +133,23 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
                     </Link>
                   </div>
 
-                  {categories.length === 0 ? (
-                    <div className="py-4 text-sm text-[var(--text-secondary)] space-y-2">
-                      <p>Categories published in the Admin Panel appear here automatically.</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(categories.length > 0 ? categories : DEFAULT_CATEGORIES).map((cat) => (
                       <Link
-                        href="/courses"
+                        key={cat.id}
+                        href={`/courses?category=${encodeURIComponent(cat.id)}`}
                         onClick={() => setMegaOpen(false)}
-                        className="inline-block font-semibold text-[var(--brand-cta)] hover:underline"
+                        className="rounded-[var(--radius-md)] border border-transparent p-2.5 hover:border-[var(--border-default)] hover:bg-[var(--surface-muted)] transition-colors"
                       >
-                        Go to Courses Catalog &rarr;
+                        <p className="text-sm font-semibold text-[var(--brand-primary)]">
+                          {cat.name}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)] line-clamp-1">
+                          {cat.description || "Explore domain programs"}
+                        </p>
                       </Link>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2">
-                      {categories.map((cat) => (
-                        <Link
-                          key={cat.id}
-                          href={`/categories/${cat.slug || cat.id}`}
-                          onClick={() => setMegaOpen(false)}
-                          className="rounded-[var(--radius-md)] border border-transparent p-2.5 hover:border-[var(--border-default)] hover:bg-[var(--surface-muted)] transition-colors"
-                        >
-                          <p className="text-sm font-semibold text-[var(--brand-primary)]">
-                            {cat.name}
-                          </p>
-                          <p className="text-xs text-[var(--text-muted)] line-clamp-1">
-                            {cat.description || "Explore domain programs"}
-                          </p>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -235,7 +223,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
           </nav>
 
           {/* Right: Search Toggle + Auth Actions */}
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
