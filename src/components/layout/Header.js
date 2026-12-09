@@ -88,7 +88,7 @@ export default function Header({ navLinks = SITE_CONFIG.defaultNavLinks }) {
     <header className="sticky top-0 z-40 bg-[#faf8f4]/85 backdrop-blur-md border-b border-[var(--border-default)]/80">
       {/* Main Sticky Navigation Bar */}
       <div>
-        <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 xl:px-6 flex h-18 md:h-20 items-center justify-between gap-2">
+        <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 xl:px-6 flex h-16 md:h-20 items-center justify-between gap-2">
           {/* Left: Brand Logo + Explore Courses Button */}
           <div className="flex items-center gap-2 xl:gap-3 shrink-0">
             <Link
