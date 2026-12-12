@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { Award, Ban, Download, Plus, RefreshCw, Search } from "lucide-react";
+import { Award, Ban, Download, Pencil, Plus, RefreshCw, Save, Search } from "lucide-react";
 import { useAdminCollection } from "@/hooks/useAdminCollection";
 import { getAuthBearerToken } from "@/lib/firebase/auth";
 import { queryCollection } from "@/lib/firebase/firestore";
@@ -17,6 +17,8 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import EmptyState from "@/components/common/EmptyState";
 import { Card } from "@/components/common/Card";
+import InternshipCertificateTemplate from "@/components/certificates/InternshipCertificateTemplate";
+import { downloadInternshipCertificatePdf } from "@/lib/certificates/generateInternshipPdf";
 
 export default function AdminCertificatesPage() {
   const {
@@ -24,15 +26,19 @@ export default function AdminCertificatesPage() {
     loading,
     search,
     setSearch,
+    createItem,
+    updateItem,
     refresh,
   } = useAdminCollection("certificates", {
-    searchFields: ["certificateNumber", "studentName", "courseName"],
+    searchFields: ["certificateNumber", "studentName", "courseName", "domain"],
   });
 
   const [students, setStudents] = useState([]);
   const [courses, setCourses] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [savingCustom, setSavingCustom] = useState(false);
+  const [editingCertDocId, setEditingCertDocId] = useState(null);
 
   const [form, setForm] = useState({
     studentId: "",
@@ -42,6 +48,26 @@ export default function AdminCertificatesPage() {
     organizationName: "Ezyknot",
     signatoryName: "Director, Ezyknot",
     completionDate: new Date().toISOString().slice(0, 10),
+  });
+
+  const [editableCert, setEditableCert] = useState({
+    certificateNumber: "EKC/ANU1407",
+    studentName: "Anushka Verma",
+    degree: "BBA",
+    domain: "HR Intern",
+    fieldDomain: "Human Resource",
+    trainingMode: "Offline",
+    startDate: "14 July 2026",
+    endDate: "14 September 2026",
+    duration: "14 July 2026 – 14 Sept 2026",
+    period: "14 Jul 2026 — 14 Sept 2026",
+    issueDateLabel: "12 Sept 2026",
+    attendance: "99%",
+    performance: "97 %",
+    generatedBy: "EzyKnot Careers Pvt. Ltd",
+    lastUpdated: "12 Sept 2026",
+    orgRefId: "CORPORATE6a86acce224411787210958",
+    directorName: "Kumar Shubham",
   });
 
   useEffect(() => {
@@ -176,21 +202,58 @@ export default function AdminCertificatesPage() {
                   <tr key={cert.id}>
                     <td className="px-4 py-3 font-mono text-xs font-bold">
                       <Link
-                        href={`/verify-certificate/${encodeURIComponent(certNum)}`}
+                        href={`/verify-certificate?id=${encodeURIComponent(certNum)}`}
                         className="hover:underline"
                       >
                         {certNum}
                       </Link>
                     </td>
                     <td className="px-4 py-3 font-medium">{cert.studentName}</td>
-                    <td className="px-4 py-3 text-xs">{cert.courseName}</td>
-                    <td className="px-4 py-3 text-xs">{formatDisplayDate(cert.issueDate)}</td>
+                    <td className="px-4 py-3 text-xs">{cert.courseName || cert.domain}</td>
+                    <td className="px-4 py-3 text-xs">{cert.issueDateLabel || formatDisplayDate(cert.issueDate)}</td>
                     <td className="px-4 py-3">
                       <Badge variant={isRevoked ? "danger" : "success"}>{cert.status}</Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1.5">
-                        <Button size="sm" variant="ghost" onClick={() => handleDownload(cert)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          title="Edit Certificate"
+                          onClick={() => {
+                            setEditingCertDocId(cert.id);
+                            setEditableCert({
+                              certificateNumber: certNum,
+                              studentName: cert.studentName || "",
+                              degree: cert.degree || "BBA",
+                              domain: cert.domain || cert.courseName || "",
+                              fieldDomain: cert.fieldDomain || cert.domain || cert.courseName || "",
+                              trainingMode: cert.trainingMode || "Offline",
+                              startDate: cert.startDate || "",
+                              endDate: cert.endDate || "",
+                              duration: cert.duration || "",
+                              period: cert.period || cert.duration || "",
+                              issueDateLabel: cert.issueDateLabel || "",
+                              attendance: cert.attendance || "99%",
+                              performance: cert.performance || "97 %",
+                              generatedBy: cert.generatedBy || cert.organizationName || "EzyKnot Careers Pvt. Ltd",
+                              lastUpdated: cert.lastUpdated || cert.issueDateLabel || "",
+                              orgRefId: cert.orgRefId || "CORPORATE6a86acce224411787210958",
+                              directorName: cert.directorName || "Kumar Shubham",
+                            });
+                            toast.success(`Loaded ${certNum} into editor below.`);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          title="Download PDF"
+                          onClick={() =>
+                            cert.pdfURL ? handleDownload(cert) : downloadInternshipCertificatePdf(cert)
+                          }
+                        >
                           <Download className="h-4 w-4" />
                         </Button>
                         {isRevoked ? (
@@ -299,6 +362,157 @@ export default function AdminCertificatesPage() {
           </div>
         </form>
       </Modal>
+
+      {/* Editable Internship Certificate Studio */}
+      <Card className="p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Editable Internship Certificate Builder
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Edit all fields below and save to the <code>certificates</code> collection. The QR code automatically encodes{" "}
+              <code>https://ezyknotcareers.com/verify-certificate?id=...</code> for instant verification.
+            </p>
+          </div>
+          {editingCertDocId && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setEditingCertDocId(null)}
+            >
+              New Certificate Mode
+            </Button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Input
+            label="Certificate ID"
+            value={editableCert.certificateNumber}
+            onChange={(e) =>
+              setEditableCert({ ...editableCert, certificateNumber: e.target.value.toUpperCase() })
+            }
+          />
+          <Input
+            label="Student Name"
+            value={editableCert.studentName}
+            onChange={(e) => setEditableCert({ ...editableCert, studentName: e.target.value })}
+          />
+          <Input
+            label="Degree / Course"
+            value={editableCert.degree}
+            onChange={(e) => setEditableCert({ ...editableCert, degree: e.target.value })}
+          />
+          <Input
+            label="Domain (on PDF)"
+            value={editableCert.domain}
+            onChange={(e) => setEditableCert({ ...editableCert, domain: e.target.value })}
+          />
+          <Input
+            label="Field / Domain (Summary Card)"
+            value={editableCert.fieldDomain}
+            onChange={(e) => setEditableCert({ ...editableCert, fieldDomain: e.target.value })}
+          />
+          <Select
+            label="Training Mode"
+            value={editableCert.trainingMode}
+            onChange={(e) => setEditableCert({ ...editableCert, trainingMode: e.target.value })}
+            options={["Offline", "Online", "Hybrid"]}
+          />
+          <Input
+            label="Start Date"
+            value={editableCert.startDate}
+            onChange={(e) => setEditableCert({ ...editableCert, startDate: e.target.value })}
+          />
+          <Input
+            label="End Date"
+            value={editableCert.endDate}
+            onChange={(e) => setEditableCert({ ...editableCert, endDate: e.target.value })}
+          />
+          <Input
+            label="Duration (on PDF)"
+            value={editableCert.duration}
+            onChange={(e) => setEditableCert({ ...editableCert, duration: e.target.value })}
+          />
+          <Input
+            label="Period (Summary Card)"
+            value={editableCert.period}
+            onChange={(e) => setEditableCert({ ...editableCert, period: e.target.value })}
+          />
+          <Input
+            label="Issue Date"
+            value={editableCert.issueDateLabel}
+            onChange={(e) =>
+              setEditableCert({
+                ...editableCert,
+                issueDateLabel: e.target.value,
+                lastUpdated: e.target.value,
+              })
+            }
+          />
+          <Input
+            label="Attendance"
+            value={editableCert.attendance}
+            onChange={(e) => setEditableCert({ ...editableCert, attendance: e.target.value })}
+          />
+          <Input
+            label="Performance"
+            value={editableCert.performance}
+            onChange={(e) => setEditableCert({ ...editableCert, performance: e.target.value })}
+          />
+          <Input
+            label="Org. Ref. Id"
+            value={editableCert.orgRefId}
+            onChange={(e) => setEditableCert({ ...editableCert, orgRefId: e.target.value })}
+          />
+          <Input
+            label="Director Name"
+            value={editableCert.directorName}
+            onChange={(e) => setEditableCert({ ...editableCert, directorName: e.target.value })}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            loading={savingCustom}
+            leftIcon={<Save className="h-4 w-4" />}
+            onClick={async () => {
+              if (!editableCert.certificateNumber.trim() || !editableCert.studentName.trim()) {
+                return toast.error("Certificate ID and Student Name are required.");
+              }
+              setSavingCustom(true);
+              try {
+                const payload = {
+                  ...editableCert,
+                  certificateNumber: editableCert.certificateNumber.trim().toUpperCase(),
+                  courseName: editableCert.domain.trim(),
+                  organizationName: editableCert.generatedBy || "EzyKnot Careers Pvt. Ltd",
+                  issueDate: new Date().toISOString(),
+                  status: CERTIFICATE_STATUS.VALID,
+                };
+                if (editingCertDocId) {
+                  await updateItem(editingCertDocId, payload);
+                  toast.success(`Updated certificate ${payload.certificateNumber} in database!`);
+                } else {
+                  await createItem(payload);
+                  toast.success(`Saved certificate ${payload.certificateNumber} to certificates collection!`);
+                }
+                refresh();
+              } catch (err) {
+                toast.error(err.message || "Unable to save certificate.");
+              } finally {
+                setSavingCustom(false);
+              }
+            }}
+          >
+            {editingCertDocId ? "Update Certificate in Collection" : "Save to Certificates Collection"}
+          </Button>
+        </div>
+
+        <InternshipCertificateTemplate certificate={editableCert} />
+      </Card>
     </div>
   );
 }

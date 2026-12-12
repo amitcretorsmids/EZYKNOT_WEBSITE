@@ -57,7 +57,7 @@ export default function ContactPage() {
                 <Mail className="h-5 w-5 text-[var(--brand-primary)] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">Email Support</p>
-                  <p className="text-[var(--text-secondary)]">support@ezyknot.com</p>
+                  <p className="text-[var(--text-secondary)]">Info@ezyknotcareers.com</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">

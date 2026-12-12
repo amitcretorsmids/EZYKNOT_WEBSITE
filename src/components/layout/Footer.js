@@ -3,9 +3,9 @@ import { THEME_TOKENS } from "@/config/theme";
 import { Mail, Phone, MapPin, ShieldCheck } from "lucide-react";
 
 export default function Footer({ footerConfig = null }) {
-  const email = footerConfig?.email || "support@ezyknot.com";
-  const phone = footerConfig?.phone || "Configure via Admin Panel";
-  const address = footerConfig?.address || "Manage organization address from Admin Panel";
+  const email = footerConfig?.email || "Info@ezyknotcareers.com";
+  const phone = footerConfig?.phone || "6200453132";
+  const address = "Bihar, Purnia";
   const description =
     footerConfig?.description ||
     "Ezyknot empowers learners with structured courses, verified certificates, internship pathways, academic resources, and data-backed rank prediction.";

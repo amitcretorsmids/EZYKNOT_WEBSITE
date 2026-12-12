@@ -2,27 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertTriangle,
-  Award,
-  CheckCircle2,
-  QrCode,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+import { AlertTriangle, Download, Search, ShieldAlert, ShieldCheck } from "lucide-react";
 import Button from "@/components/common/Button";
-import Input from "@/components/common/Input";
-import Badge from "@/components/common/Badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/common/Card";
+import { Card, CardContent } from "@/components/common/Card";
 import { formatDisplayDate } from "@/lib/utils/format";
+import { downloadInternshipCertificatePdf } from "@/lib/certificates/generateInternshipPdf";
 
 export default function CertificateVerifier({ initialCertificateNumber = "" }) {
   const router = useRouter();
   const [certNumber, setCertNumber] = useState(initialCertificateNumber);
+  const [prevInitial, setPrevInitial] = useState(initialCertificateNumber);
   const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [result, setResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+
+  if (initialCertificateNumber !== prevInitial) {
+    setPrevInitial(initialCertificateNumber);
+    setCertNumber(initialCertificateNumber);
+  }
 
   useEffect(() => {
     if (!initialCertificateNumber) return;
@@ -63,55 +61,66 @@ export default function CertificateVerifier({ initialCertificateNumber = "" }) {
     router.push(`/verify-certificate/${encodeURIComponent(clean)}`);
   };
 
+  const handleDownload = async () => {
+    if (!result?.certificate) return;
+    setDownloading(true);
+    try {
+      await downloadInternshipCertificatePdf(result.certificate);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const cert = result?.certificate;
+  const issueDateDisplay =
+    cert?.issueDateLabel || (cert?.issueDate ? formatDisplayDate(cert.issueDate) : "12 Sept 2026");
+
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <div className="text-center space-y-3">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[var(--brand-primary)]">
-          <ShieldCheck className="h-7 w-7" />
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div className="text-center space-y-2">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[#102860]">
+          <ShieldCheck className="h-6 w-6" />
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Certificate Verification</h1>
-        <p className="text-[var(--text-secondary)]">
-          Verify the authenticity of any Ezyknot certificate by entering the Certificate Number or
-          scanning the QR code printed on the certificate.
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102860]">
+          Certificate Verification
+        </h1>
+        <p className="text-sm text-[var(--text-secondary)]">
+          Verify any EzyKnot certificate by entering the serial number or scanning its QR code.
         </p>
       </div>
 
-      <Card className="shadow-[var(--shadow-md)]">
-        <CardHeader>
-          <CardTitle>Verify by Certificate Number</CardTitle>
-          <CardDescription>
-            Example format: EZY-2026-00001. Verification checks trusted server records in real time.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1">
-              <Input
-                placeholder="Enter Certificate Number..."
-                value={certNumber}
-                onChange={(e) => setCertNumber(e.target.value.toUpperCase())}
-                leftIcon={<Award className="h-4 w-4" />}
-              />
-            </div>
-            <Button
-              type="submit"
-              size="md"
-              loading={loading}
-              leftIcon={<Search className="h-4 w-4" />}
-            >
-              Verify Certificate
-            </Button>
-          </form>
-
-          <div className="flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--surface-muted)]/60 px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
-            <QrCode className="h-4 w-4 shrink-0" />
-            <span>
-              QR codes printed on certificates automatically route to{" "}
-              <code className="font-mono font-semibold">/verify-certificate/CERTIFICATE_NUMBER</code>.
-            </span>
+      {/* Serial Number Search Card */}
+      <div className="overflow-hidden rounded-2xl border border-[#e6dfd3] border-t-2 border-t-[#f4a100] bg-white p-5 sm:p-6 shadow-md space-y-3">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+          Certificate Serial Number
+        </p>
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94a3b8]" />
+            <input
+              type="text"
+              placeholder="Enter Certificate Serial Number..."
+              value={certNumber}
+              onChange={(e) => setCertNumber(e.target.value.toUpperCase())}
+              className="h-11 w-full rounded-xl border border-[#cbd5e1] bg-white pl-10 pr-4 text-sm font-medium text-[#102860] placeholder:text-[#94a3b8] focus:border-[#102860] focus:outline-none focus:ring-2 focus:ring-[#102860]/15"
+            />
           </div>
-        </CardContent>
-      </Card>
+          <Button
+            type="submit"
+            size="lg"
+            loading={loading}
+            className="h-11 rounded-xl px-7 font-bold"
+          >
+            Verify
+          </Button>
+        </form>
+        <p className="text-xs text-[#64748b]">
+          The serial number is printed on your certificate — format{" "}
+          <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#102860]">
+            EK/YY/###
+          </span>
+        </p>
+      </div>
 
       {errorMsg && (
         <Card className="border-red-200 bg-red-50">
@@ -122,76 +131,108 @@ export default function CertificateVerifier({ initialCertificateNumber = "" }) {
         </Card>
       )}
 
-      {result && result.status === "valid" && result.certificate && (
-        <Card className="border-emerald-200 bg-emerald-50/40 shadow-[var(--shadow-md)]">
-          <CardHeader className="border-b border-emerald-200/70">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-emerald-800">
-                <CheckCircle2 className="h-6 w-6" />
-                <CardTitle className="text-emerald-900">Verified Authentic Certificate</CardTitle>
+      {/* Valid Verified Certificate Summary Card (1st Screenshot Format) */}
+      {result && result.status === "valid" && cert && (
+        <div className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-lg">
+          {/* Navy Header Bar */}
+          <div className="flex items-center justify-between gap-3 bg-[#102860] px-5 py-3.5 text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f4a100] text-[#102860]">
+                <ShieldCheck className="h-4 w-4" />
+              </span>
+              <span className="text-sm font-bold">Verified Certificate</span>
+            </div>
+            <span className="rounded-md bg-white/15 px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-white">
+              {cert.certificateNumber}
+            </span>
+          </div>
+
+          {/* Student Header */}
+          <div className="border-b border-[#f1f5f9] px-6 py-6 text-center space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#94a3b8]">
+              This Certifies That
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102860] uppercase">
+              {cert.studentName}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748b]">
+              {cert.degree || "BBA"} · {cert.organizationName || "EzyKnot Careers Pvt. Ltd"}
+            </p>
+          </div>
+
+          {/* Details Table */}
+          <div className="divide-y divide-[#f1f5f9] px-6 text-xs sm:text-sm">
+            {[
+              {
+                label: "FIELD / DOMAIN",
+                value: cert.fieldDomain || cert.domain || cert.courseName,
+                highlight: true,
+              },
+              { label: "TRAINING MODE", value: cert.trainingMode || "Offline" },
+              {
+                label: "PERIOD",
+                value: cert.period || cert.duration || `${cert.startDate} — ${cert.endDate}`,
+              },
+              { label: "ISSUE DATE", value: issueDateDisplay },
+              { label: "ATTENDANCE", value: cert.attendance || "99%", highlight: true },
+              { label: "PERFORMANCE", value: cert.performance || "97 %", highlight: true },
+              {
+                label: "GENERATED BY",
+                value: cert.generatedBy || cert.organizationName || "EzyKnot Careers Pvt. Ltd",
+              },
+              { label: "LAST UPDATED", value: cert.lastUpdated || issueDateDisplay },
+            ].map((row) => (
+              <div key={row.label} className="flex items-center justify-between gap-4 py-3.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#94a3b8]">
+                  {row.label}
+                </span>
+                <span
+                  className={`font-semibold text-right ${
+                    row.highlight ? "text-[#d98e00]" : "text-[#102860]"
+                  }`}
+                >
+                  {row.value || "—"}
+                </span>
               </div>
-              <Badge variant="success">Valid</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div>
-              <p className="text-xs text-[var(--text-muted)]">Certificate Number</p>
-              <p className="font-mono font-bold text-[var(--text-primary)]">
-                {result.certificate.certificateNumber}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--text-muted)]">Student Name</p>
-              <p className="font-semibold text-[var(--text-primary)]">
-                {result.certificate.studentName}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--text-muted)]">Course Name</p>
-              <p className="font-semibold text-[var(--text-primary)]">
-                {result.certificate.courseName}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--text-muted)]">Issue Date</p>
-              <p className="font-semibold text-[var(--text-primary)]">
-                {formatDisplayDate(result.certificate.issueDate)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--text-muted)]">Issuing Organization</p>
-              <p className="font-semibold text-[var(--text-primary)]">
-                {result.certificate.organizationName}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[var(--text-muted)]">Verification Status</p>
-              <p className="font-semibold text-emerald-700">Verified & Active</p>
-            </div>
-          </CardContent>
-        </Card>
+            ))}
+          </div>
+
+          {/* Bottom Bar: Generated Status + Download Certificate Button */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f1f5f9] bg-[#faf8f4] px-6 py-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              Generated
+            </span>
+            <Button
+              type="button"
+              variant="navy"
+              size="md"
+              loading={downloading}
+              onClick={handleDownload}
+              leftIcon={<Download className="h-4 w-4" />}
+              className="rounded-xl font-bold"
+            >
+              Download Certificate
+            </Button>
+          </div>
+        </div>
       )}
 
-      {result && result.status === "revoked" && result.certificate && (
+      {result && result.status === "revoked" && (
         <Card className="border-amber-300 bg-amber-50">
-          <CardHeader>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-amber-900">
-                <ShieldAlert className="h-6 w-6" />
-                <CardTitle className="text-amber-950">Certificate Revoked</CardTitle>
-              </div>
-              <Badge variant="warning">Revoked</Badge>
+          <CardContent className="p-6 flex items-start gap-3 text-amber-900">
+            <ShieldAlert className="h-6 w-6 shrink-0" />
+            <div className="space-y-1 text-sm">
+              <p className="font-bold">Certificate Revoked</p>
+              <p>
+                Certificate <strong>{result.certificate.certificateNumber}</strong> (issued to{" "}
+                <strong>{result.certificate.studentName}</strong>) has been revoked and is no
+                longer valid.
+              </p>
+              {result.certificate.revocationReason && (
+                <p className="text-xs">Reason: {result.certificate.revocationReason}</p>
+              )}
             </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm text-amber-900">
-            <p>
-              Certificate <strong>{result.certificate.certificateNumber}</strong> (issued to{" "}
-              <strong>{result.certificate.studentName}</strong>) has been revoked and is no longer
-              valid.
-            </p>
-            {result.certificate.revocationReason && (
-              <p className="text-xs">Reason: {result.certificate.revocationReason}</p>
-            )}
           </CardContent>
         </Card>
       )}

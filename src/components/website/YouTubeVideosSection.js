@@ -10,9 +10,26 @@ import {
   X,
   MessageCircle,
   Send,
-  Globe,
   Share2,
 } from "lucide-react";
+
+function InstagramIcon({ className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
 
 const DEFAULT_VIDEOS = [
   {
@@ -58,8 +75,8 @@ export default function YouTubeVideosSection() {
   const [channelUrl, setChannelUrl] = useState("https://www.youtube.com/@EzyKnot");
   const [socialUrls, setSocialUrls] = useState({
     whatsappUrl: "",
-    telegramUrl: "",
-    instagramUrl: "",
+    telegramUrl: "https://t.me/ezyknot",
+    instagramUrl: "https://www.instagram.com/ezyknot_careers",
     facebookUrl: "",
   });
   const [titles, setTitles] = useState({});
@@ -81,8 +98,8 @@ export default function YouTubeVideosSection() {
         if (c.channelUrl) setChannelUrl(c.channelUrl);
         setSocialUrls({
           whatsappUrl: c.whatsappUrl || "",
-          telegramUrl: c.telegramUrl || "",
-          instagramUrl: c.instagramUrl || "",
+          telegramUrl: c.telegramUrl || "https://t.me/ezyknot",
+          instagramUrl: c.instagramUrl || "https://www.instagram.com/ezyknot_careers",
           facebookUrl: c.facebookUrl || "",
         });
         if (Array.isArray(c.videos) && c.videos.length > 0) {
@@ -229,7 +246,7 @@ export default function YouTubeVideosSection() {
                 {[
                   { label: "WhatsApp", icon: MessageCircle, url: socialUrls.whatsappUrl },
                   { label: "Telegram", icon: Send, url: socialUrls.telegramUrl },
-                  { label: "Instagram", icon: Globe, url: socialUrls.instagramUrl },
+                  { label: "Instagram", icon: InstagramIcon, url: socialUrls.instagramUrl },
                   { label: "Facebook", icon: Share2, url: socialUrls.facebookUrl },
                 ].map((social) => {
                   const Icon = social.icon;
