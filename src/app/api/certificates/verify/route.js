@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { checkRateLimit, getClientIp } from "@/lib/utils/rateLimit";
 import { CERTIFICATE_STATUS } from "@/constants/enums";
 
@@ -34,9 +33,35 @@ const BUILTIN_CERTIFICATES = {
   },
 };
 
+function hasFirebaseAdminEnv() {
+  return Boolean(
+    process.env.FIREBASE_ADMIN_PROJECT_ID &&
+      process.env.FIREBASE_ADMIN_CLIENT_EMAIL &&
+      process.env.FIREBASE_ADMIN_PRIVATE_KEY
+  );
+}
+
+function builtinOrInvalidResponse(rawNumber) {
+  if (BUILTIN_CERTIFICATES[rawNumber]) {
+    return NextResponse.json({
+      found: true,
+      status: "valid",
+      certificate: BUILTIN_CERTIFICATES[rawNumber],
+    });
+  }
+  return NextResponse.json({
+    found: false,
+    status: "invalid",
+    message: "No certificate record matched this certificate number.",
+  });
+}
+
 export async function GET(request) {
+  // Read request metadata outside try/catch so Next.js cacheComponents prerender bailout works cleanly
+  const ip = getClientIp(request);
+  const { searchParams } = new URL(request.url);
+
   try {
-    const ip = getClientIp(request);
     const rate = checkRateLimit(`cert-verify:${ip}`, { maxRequests: 30, windowMs: 60_000 });
     if (!rate.allowed) {
       return NextResponse.json(
@@ -45,7 +70,6 @@ export async function GET(request) {
       );
     }
 
-    const { searchParams } = new URL(request.url);
     const rawNumber = String(searchParams.get("certificateNumber") || "")
       .trim()
       .toUpperCase();
@@ -57,13 +81,9 @@ export async function GET(request) {
       );
     }
 
-    if (!isFirebaseAdminConfigured()) {
+    if (!hasFirebaseAdminEnv()) {
       if (BUILTIN_CERTIFICATES[rawNumber]) {
-        return NextResponse.json({
-          found: true,
-          status: "valid",
-          certificate: BUILTIN_CERTIFICATES[rawNumber],
-        });
+        return builtinOrInvalidResponse(rawNumber);
       }
       return NextResponse.json(
         { error: "Certificate verification service is not yet configured." },
@@ -73,6 +93,7 @@ export async function GET(request) {
 
     let docSnap = null;
     try {
+      const { getAdminDb } = await import("@/lib/firebase/admin");
       const adminDb = getAdminDb();
       const lookupPromise = (async () => {
         let snap = null;
@@ -91,6 +112,7 @@ export async function GET(request) {
         }
         return snap;
       })();
+      lookupPromise.catch(() => {});
 
       // Prevent Firestore gRPC retries from hitting Vercel's serverless timeout
       docSnap = await Promise.race([
@@ -100,34 +122,12 @@ export async function GET(request) {
         ),
       ]);
     } catch {
-      // Fallback to built-in certificate records if Firestore API is disabled or unreachable
-      if (BUILTIN_CERTIFICATES[rawNumber]) {
-        return NextResponse.json({
-          found: true,
-          status: "valid",
-          certificate: BUILTIN_CERTIFICATES[rawNumber],
-        });
-      }
-      return NextResponse.json({
-        found: false,
-        status: "invalid",
-        message: "No certificate record matched this certificate number.",
-      });
+      // Fallback to built-in certificate records if Firebase Admin/Firestore fails on runtime
+      return builtinOrInvalidResponse(rawNumber);
     }
 
     if (!docSnap || !docSnap.exists) {
-      if (BUILTIN_CERTIFICATES[rawNumber]) {
-        return NextResponse.json({
-          found: true,
-          status: "valid",
-          certificate: BUILTIN_CERTIFICATES[rawNumber],
-        });
-      }
-      return NextResponse.json({
-        found: false,
-        status: "invalid",
-        message: "No certificate record matched this certificate number.",
-      });
+      return builtinOrInvalidResponse(rawNumber);
     }
 
     const data = docSnap.data();
