@@ -74,20 +74,31 @@ export async function GET(request) {
     let docSnap = null;
     try {
       const adminDb = getAdminDb();
-      if (!rawNumber.includes("/")) {
-        docSnap = await adminDb.collection("certificates").doc(rawNumber).get();
-      }
-
-      if (!docSnap || !docSnap.exists) {
-        const q = await adminDb
-          .collection("certificates")
-          .where("certificateNumber", "==", rawNumber)
-          .limit(1)
-          .get();
-        if (!q.empty) {
-          docSnap = q.docs[0];
+      const lookupPromise = (async () => {
+        let snap = null;
+        if (!rawNumber.includes("/")) {
+          snap = await adminDb.collection("certificates").doc(rawNumber).get();
         }
-      }
+        if (!snap || !snap.exists) {
+          const q = await adminDb
+            .collection("certificates")
+            .where("certificateNumber", "==", rawNumber)
+            .limit(1)
+            .get();
+          if (!q.empty) {
+            snap = q.docs[0];
+          }
+        }
+        return snap;
+      })();
+
+      // Prevent Firestore gRPC retries from hitting Vercel's serverless timeout
+      docSnap = await Promise.race([
+        lookupPromise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Firestore lookup timed out")), 3000)
+        ),
+      ]);
     } catch {
       // Fallback to built-in certificate records if Firestore API is disabled or unreachable
       if (BUILTIN_CERTIFICATES[rawNumber]) {

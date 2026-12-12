@@ -34,9 +34,18 @@ export default function CertificateVerifier({ initialCertificateNumber = "" }) {
         const res = await fetch(
           `/api/certificates/verify?certificateNumber=${encodeURIComponent(clean)}`
         );
-        const data = await res.json();
+        const text = await res.text();
+        let data = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch {
+          data = null;
+        }
         if (!res.ok) {
-          throw new Error(data.error || "Verification request failed.");
+          throw new Error(data?.error || `Verification failed (status ${res.status}).`);
+        }
+        if (!data) {
+          throw new Error("Verification server returned an empty response. Please try again.");
         }
         if (active) setResult(data);
       } catch (err) {
@@ -58,7 +67,7 @@ export default function CertificateVerifier({ initialCertificateNumber = "" }) {
       setErrorMsg("Please enter a certificate number.");
       return;
     }
-    router.push(`/verify-certificate/${encodeURIComponent(clean)}`);
+    router.push(`/verify-certificate?id=${encodeURIComponent(clean)}`);
   };
 
   const handleDownload = async () => {
